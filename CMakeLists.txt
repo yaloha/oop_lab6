@@ -53,7 +53,7 @@ add_library(shop_search STATIC
         src/search/search.cpp      include/search/search.h)
 target_link_libraries(shop_search PUBLIC shop_models)
 oop_flags(shop_search)
-.
+
 add_library(shop_services STATIC
         src/services/query.cpp     include/services/query.h
         src/services/commands.cpp  include/services/commands.h)
