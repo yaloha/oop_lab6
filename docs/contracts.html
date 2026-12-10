@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>oop_lab6 — контракты и связи</title>
+<style>
+  body { color: var(--foreground, #1f2328); font-family: inherit; margin: 0; }
+  h2 { font-size: 17px; margin: 4px 0 10px; font-weight: 600; }
+  h3 { font-size: 14px; margin: 18px 0 6px; font-weight: 600; color: var(--foreground, #1f2328); }
+  p  { font-size: 13px; line-height: 1.5; color: var(--muted-foreground, #57606a); margin: 6px 0; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 8px 0 4px; }
+  th, td { border: 1px solid var(--border, #d0d7de); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--card, #f6f8fa); font-weight: 600; }
+  td code { white-space: nowrap; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  .tabs button { font: inherit; font-size: 12.5px; padding: 5px 10px; cursor: pointer;
+                 border: 1px solid var(--border, #d0d7de); border-radius: 6px; background: transparent;
+                 color: var(--muted-foreground, #57606a); }
+  .tabs button.on { border-color: var(--accent, #0969da); color: var(--foreground, #1f2328); }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .note { border-left: 3px solid var(--accent, #0969da); padding: 4px 0 4px 10px; margin: 10px 0; }
+  .legend { font-size: 12px; color: var(--muted-foreground, #57606a); margin-top: 4px; }
+  svg { width: 100%; height: auto; display: block; margin: 6px 0 2px; }
+  .box { fill: transparent; stroke: var(--border, #d0d7de); stroke-width: 1.2; rx: 6; }
+  .boxa { fill: transparent; stroke: var(--accent, #0969da); stroke-width: 1.5; rx: 6; }
+  .lbl { fill: var(--foreground, #1f2328); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+  .lbls { fill: var(--muted-foreground, #57606a); font-size: 11px; font-family: ui-monospace, Consolas, monospace; }
+  .edge { stroke: var(--muted-foreground, #57606a); stroke-width: 1.2; fill: none; }
+  .edged { stroke: var(--accent, #0969da); stroke-width: 1.4; fill: none; stroke-dasharray: 4 3; }
+  svg polygon { fill: var(--muted-foreground, #57606a); }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button data-tab="layers" class="on">Слои</button>
+  <button data-tab="own">Владение</button>
+  <button data-tab="contracts">Контракты классов</button>
+  <button data-tab="errors">Исключения</button>
+  <button data-tab="cqrs">CQRS</button>
+  <button data-tab="flow">Потоки вызовов</button>
+  <button data-tab="ext">Расширение</button>
+</div>
+
+<!-- ==================== 1. СЛОИ ==================== -->
+<div class="panel on" id="layers">
+  <h2>Зависимости между модулями</h2>
+  <p>Стрелка идёт от зависимого к зависимости (сверху вниз). В CMake это <code>target_link_libraries(... PUBLIC ...)</code>: <code>PUBLIC</code> означает, что зависимость видна и тому, кто линкуется с целевым модулем.</p>
+
+  <svg viewBox="0 0 900 320" role="img">
+    <rect class="boxa" x="340" y="8" width="220" height="46"/>
+    <text class="lbl" x="450" y="30" text-anchor="middle">shop_ui</text>
+    <text class="lbls" x="450" y="46" text-anchor="middle">Menu</text>
+
+    <rect class="box" x="120" y="92" width="220" height="46"/>
+    <text class="lbl" x="230" y="114" text-anchor="middle">shop_services</text>
+    <text class="lbls" x="230" y="130" text-anchor="middle">QueryService, OrderCommands</text>
+
+    <rect class="box" x="560" y="92" width="220" height="46"/>
+    <text class="lbl" x="670" y="114" text-anchor="middle">shop_factory</text>
+    <text class="lbls" x="670" y="130" text-anchor="middle">TypeFactory, CriteriaFactory</text>
+
+    <rect class="box" x="120" y="176" width="220" height="46"/>
+    <text class="lbl" x="230" y="198" text-anchor="middle">shop_tables</text>
+    <text class="lbls" x="230" y="214" text-anchor="middle">Product/Customer/OrderTable</text>
+
+    <rect class="box" x="420" y="176" width="180" height="46"/>
+    <text class="lbl" x="510" y="198" text-anchor="middle">shop_search</text>
+    <text class="lbls" x="510" y="214" text-anchor="middle">ISearch, ByPrice, ByCategory</text>
+
+    <rect class="boxa" x="300" y="260" width="300" height="46"/>
+    <text class="lbl" x="450" y="282" text-anchor="middle">shop_models</text>
+    <text class="lbls" x="450" y="298" text-anchor="middle">Product, Customer, ICategory, Order</text>
+
+    <line class="edge" x1="420" y1="54" x2="230" y2="92"/>
+    <line class="edge" x1="480" y1="54" x2="670" y2="92"/>
+    <line class="edge" x1="230" y1="138" x2="230" y2="176"/>
+    <line class="edge" x1="300" y1="138" x2="470" y2="176"/>
+    <line class="edge" x1="600" y1="138" x2="540" y2="176"/>
+    <line class="edge" x1="230" y1="222" x2="360" y2="260"/>
+    <line class="edge" x1="510" y1="222" x2="480" y2="260"/>
+  </svg>
+
+  <table>
+    <tr><th>Цель CMake</th><th>Что внутри</th><th>Зависит от</th><th>Почему так</th></tr>
+    <tr><td><code>shop_models</code></td><td>Product, Customer, ICategory (3 категории), Order (2 вида)</td><td>—</td><td>Нижний слой: ничего не знает о хранении и UI, поэтому его можно переиспользовать</td></tr>
+    <tr><td><code>shop_tables</code></td><td>ProductTable, CustomerTable, OrderTable</td><td>models</td><td>Хранит записи, значит обязан знать их типы</td></tr>
+    <tr><td><code>shop_search</code></td><td>ISearch, ByPrice, ByCategory</td><td>models</td><td>Критерий читает Order, но не таблицу — иначе критерий нельзя было бы применить к вектору</td></tr>
+    <tr><td><code>shop_services</code></td><td>QueryService, OrderCommands</td><td>tables, search</td><td>Сервис — это «таблица × критерий»</td></tr>
+    <tr><td><code>shop_factory</code></td><td>OrderParams, TypeFactory, CriteriaFactory</td><td>models, search</td><td>Создаёт объекты по имени, поэтому знает и заказы, и критерии</td></tr>
+    <tr><td><code>shop_ui</code></td><td>Menu</td><td>services, factory, tables</td><td>Только UI: pechataet и спрашивает, решений не принимает</td></tr>
+    <tr><td><code>oop_lab6</code></td><td>main.cpp</td><td>ui</td><td>Composition root — единственное место, где создаются конкретные классы</td></tr>
+  </table>
+  <div class="note"><p>Циклов нет: ни один модуль не смотрит вверх. Если завтра меню заменить на GUI, меняется только <code>shop_ui</code> — сервисы и модели не заметят.</p></div>
+</div>
+
+<!-- ==================== 2. ВЛАДЕНИЕ ==================== -->
+<div class="panel" id="own">
+  <h2>Кто чем владеет и сколько это живёт</h2>
+  <p>Сплошная стрелка — владение (кто удалит), пунктир — ссылка/указатель без владения. Время жизни категорий — самое важное: <code>Order</code> хранит <code>const ICategory&amp;</code>.</p>
+
+  <svg viewBox="0 0 900 300" role="img">
+    <rect class="box" x="20" y="20" width="170" height="42"/>
+    <text class="lbl" x="105" y="46" text-anchor="middle">Menu</text>
+
+    <rect class="boxa" x="250" y="20" width="180" height="42"/>
+    <text class="lbl" x="340" y="46" text-anchor="middle">OrderTable</text>
+
+    <rect class="boxa" x="250" y="110" width="180" height="42"/>
+    <text class="lbl" x="340" y="136" text-anchor="middle">Order (2 вида)</text>
+
+    <rect class="box" x="250" y="200" width="180" height="42"/>
+    <text class="lbl" x="340" y="226" text-anchor="middle">ICategory</text>
+
+    <rect class="box" x="500" y="20" width="200" height="42"/>
+    <text class="lbl" x="600" y="46" text-anchor="middle">QueryService</text>
+
+    <rect class="box" x="500" y="110" width="200" height="42"/>
+    <text class="lbl" x="600" y="136" text-anchor="middle">vector&lt;const Order*&gt;</text>
+
+    <text class="lbls" x="790" y="46" text-anchor="middle">Owns nothing</text>
+    <text class="lbls" x="790" y="62" text-anchor="middle">(+OrderCommands)</text>
+
+    <line class="edged" x1="190" y1="34" x2="250" y2="34"/>
+    <text class="lbls" x="220" y="28" text-anchor="middle">ref</text>
+
+    <line class="edge" x1="340" y1="62" x2="340" y2="110"/>
+    <text class="lbls" x="352" y="90">unique_ptr</text>
+
+    <line class="edged" x1="340" y1="152" x2="340" y2="200"/>
+    <text class="lbls" x="352" y="180">const ICategory&amp;</text>
+
+    <line class="edged" x1="500" y1="41" x2="430" y2="41"/>
+    <text class="lbls" x="465" y="35" text-anchor="middle">const ref</text>
+
+    <line class="edged" x1="500" y1="131" x2="430" y2="131"/>
+    <text class="lbls" x="465" y="125" text-anchor="middle">non-owning</text>
+
+    <line class="edged" x1="250" y1="252" x2="105" y2="252" stroke-dasharray="2 4"/>
+    <line class="edged" x1="105" y1="252" x2="105" y2="62" stroke-dasharray="2 4"/>
+    <text class="lbls" x="120" y="246">живут в main дольше заказов</text>
+  </svg>
+
+  <table>
+    <tr><th>Объект</th><th>Кто владеет</th><th>Время жизни / гарантия</th><th>Что нельзя делать</th></tr>
+    <tr><td><code>Product</code>, <code>Customer</code></td><td><code>map&lt;uint64_t, T&gt;</code> в своей таблице (по значению)</td><td>До <code>remove()</code> или разрушения таблицы</td><td>Хранить указатель на элемент <code>map</code> после удаления — висячий</td></tr>
+    <tr><td><code>Order</code> и наследники</td><td><code>OrderTable</code> через <code>unique_ptr</code></td><td>До <code>remove()</code></td><td>Копировать заказ (срезка типа), удалять вручную</td></tr>
+    <tr><td><code>ICategory</code></td><td><code>main</code> (стек)</td><td><strong>Дольше всех заказов</strong></td><td>Создавать категорию в локальной функции и возвращать заказ наружу</td></tr>
+    <tr><td><code>vector&lt;const Order*&gt;</code></td><td>вызывающий (владеет вектором)</td><td>До первой мутации таблицы</td><td><code>remove</code> / <code>remove_matching</code>, пока вектор используется</td></tr>
+    <tr><td><code>QueryService</code></td><td><code>Menu</code> (на стеке, по значению)</td><td>Один пункт меню</td><td>Хранить дольше таблицы</td></tr>
+    <tr><td><code>ISearch</code></td><td><code>unique_ptr</code> у вызывающего (в меню)</td><td>Пока нужен критерий</td><td>Хранить ссылку на локальный критерий</td></tr>
+  </table>
+  <div class="note"><p><strong>Главное правило:</strong> таблица — единственный владелец записей. Всё, что возвращают <code>find</code> и <code>select</code>, — это «одолженные» указатели. Мутация таблицы их не аннулирует, но удаление записи делает указатель на неё недействительным.</p></div>
+</div>
+
+<!-- ==================== 3. КОНТРАКТЫ ==================== -->
+<div class="panel" id="contracts">
+  <h2>Контракт = что метод обещает и чем грозит нарушение</h2>
+
+  <h3>Product</h3>
+  <table>
+    <tr><th>Член</th><th>Контракт</th><th>Нарушение</th></tr>
+    <tr><td><code>Product(name, category, price, stock)</code></td><td>Создаёт запись, <code>id</code> выдаётся автоматически (<code>++next_id_</code>, начиная с 1)</td><td><code>price &lt; 0</code>, <code>stock &lt; 0</code>, пустое <code>name</code> → <code>invalid_argument</code></td></tr>
+    <tr><td><code>operator==</code></td><td>Равенство по <code>id</code>, а не по полям</td><td>Два разных товара с одинаковыми полями всегда <code>!=</code></td></tr>
+    <tr><td><code>operator&lt;&lt;</code></td><td><code>id name category price stock</code></td><td>—</td></tr>
+  </table>
+
+  <h3>Customer</h3>
+  <table>
+    <tr><th>Член</th><th>Контракт</th><th>Нарушение</th></tr>
+    <tr><td><code>Customer(name, email, discount)</code></td><td>Скидка — доля от 0 до 1 включительно</td><td><code>discount &lt; 0</code> или <code>&gt; 1</code> → <code>invalid_argument</code></td></tr>
+    <tr><td><code>Customer(name, email)</code></td><td>Скидка 0</td><td>—</td></tr>
+    <tr><td><code>explicit Customer(email)</code></td><td>Короткая форма: имя берётся из проверки email</td><td>Непроверенный email даёт пустое имя; проверяй <code>validate_email</code> заранее</td></tr>
+    <tr><td><code>validate_email</code></td><td>Ровно один <code>@</code>, не в начале и не в конце; <code>bool</code>, не бросает</td><td>Возвращает <code>false</code>, а не исключение</td></tr>
+    <tr><td><code>operator==</code></td><td>По <code>id</code></td><td>—</td></tr>
+  </table>
+
+  <h3>ICategory и три категории</h3>
+  <table>
+    <tr><th>Член</th><th>Контракт</th></tr>
+    <tr><td><code>virtual ~ICategory() = default</code></td><td>Удаление через базовый указатель безопасно</td></tr>
+    <tr><td><code>name() const</code></td><td>Стабильное имя: <code>tech</code>, <code>home</code>, <code>books</code> — по нему работает <code>ByCategory</code></td></tr>
+    <tr><td><code>apply_category_rules(price)</code></td><td>Возвращает цену после правил категории: tech ×1.8, home ×2.5, books ×0.2. Цена &lt; 0 не проверяется — это внутренняя функция, вход валидирует <code>Order</code></td></tr>
+  </table>
+
+  <h3>Order (абстрактный), OnlineOrder, OfflineOrder</h3>
+  <table>
+    <tr><th>Член</th><th>Контракт</th><th>Нарушение</th></tr>
+    <tr><td><code>Order(id, customer_id, category, base_price)</code></td><td>Базовая цена ≥ 0; категория — ссылка, владение не передаётся</td><td><code>base_price &lt; 0</code> → <code>invalid_argument</code></td></tr>
+    <tr><td><code>virtual ~Order() = default</code></td><td>Удаление <code>unique_ptr&lt;Order&gt;</code> вызывает деструктор наследника</td><td>Без <code>virtual</code> — UB (утечка полей наследника)</td></tr>
+    <tr><td><code>type()</code></td><td><code>"online"</code> / <code>"offline"</code> — по нему печатается таблица</td><td>Пустая строка сломает меню</td></tr>
+    <tr><td><code>total()</code></td><td>online: <code>rules(base)·(1+commission) + delivery</code>; offline: <code>rules(base)</code>. Значение ≥ 0</td><td>Комиссия &lt; 0 или доставка &lt; 0 → <code>invalid_argument</code></td></tr>
+    <tr><td><code>OnlineOrder::commission_rate</code></td><td>По умолчанию 0.02</td><td>—</td></tr>
+    <tr><td><code>OfflineOrder::pickup_days</code></td><td>≥ 0 дней</td><td>&lt; 0 → <code>invalid_argument</code></td></tr>
+    <tr><td><code>operator&lt;&lt;</code></td><td><code>type id customer_id category base_price total</code></td><td>—</td></tr>
+  </table>
+
+  <h3>Таблицы (ProductTable, CustomerTable, OrderTable)</h3>
+  <table>
+    <tr><th>Метод</th><th>Возврат</th><th>Контракт</th></tr>
+    <tr><td><code>add(x)</code></td><td><code>bool</code></td><td><code>true</code> — вставили; <code>false</code> — id уже занят (или <code>nullptr</code> для <code>Order</code>). Не бросает</td></tr>
+    <tr><td><code>update(x)</code></td><td><code>bool</code></td><td><code>false</code>, если записи с таким id нет; <code>true</code> — заменили. Ключ не меняется</td></tr>
+    <tr><td><code>remove(id)</code></td><td><code>bool</code></td><td><code>true</code>, если что-то удалили</td></tr>
+    <tr><td><code>contains(id)</code>, <code>size()</code></td><td><code>bool</code>, <code>size_t</code></td><td><code>const</code>, ничего не меняют</td></tr>
+    <tr><td><code>find(id)</code></td><td><code>const T*</code></td><td><code>nullptr</code>, если нет. Указатель не владеет</td></tr>
+    <tr><td><code>items()</code></td><td><code>const map&amp;</code></td><td>Порядок — по возрастанию id. Только чтение, для запросов</td></tr>
+  </table>
+
+  <h3>Критерии (ISearch, ByPrice, ByCategory)</h3>
+  <table>
+    <tr><th>Член</th><th>Контракт</th><th>Нарушение</th></tr>
+    <tr><td><code>matches(const Order&amp;)</code></td><td>Чистая функция от заказа: таблицу и меню не знает</td><td>—</td></tr>
+    <tr><td><code>ByPrice(min, max)</code></td><td>Отбор по <code>total()</code>, границы включительно: <code>min ≤ total ≤ max</code></td><td><code>min &gt; max</code>, <code>min &lt; 0</code> → <code>invalid_argument</code></td></tr>
+    <tr><td><code>ByCategory(name)</code></td><td>Сравнение с <code>order.category().name()</code></td><td>Пустое имя → <code>invalid_argument</code></td></tr>
+  </table>
+
+  <h3>Сервисы</h3>
+  <table>
+    <tr><th>Метод</th><th>Контракт</th></tr>
+    <tr><td><code>QueryService(const OrderTable&amp;)</code></td><td>Хранит <strong>const</strong>-ссылку: изменить таблицу невозможно на уровне компиляции</td></tr>
+    <tr><td><code>select(criteria)</code></td><td>Все подходящие в порядке возрастания id; пустой вектор, если нет</td></tr>
+    <tr><td><code>count(criteria)</code></td><td>То же, что <code>select(...).size()</code>, но без аллокации вектора</td></tr>
+    <tr><td><code>sum_totals()</code>, <code>average_total()</code></td><td>По <strong>всем</strong> заказам таблицы (<code>0.0</code> при пустой) — это не фильтр по критерию</td></tr>
+    <tr><td><code>top_by_total(n)</code></td><td>По убыванию <code>total()</code>, не длиннее <code>n</code>; при <code>n &gt; size</code> — все</td></tr>
+    <tr><td><code>OrderCommands::remove_matching(criteria)</code></td><td>Удаляет все подходящие, возвращает число удалённых; id собираются заранее, чтобы не ломать итераторы</td></tr>
+  </table>
+
+  <h3>Фабрики</h3>
+  <table>
+    <tr><th>Член</th><th>Контракт</th><th>Нарушение</th></tr>
+    <tr><td><code>OrderParams</code></td><td><code>id, customer_id, category*, base_price</code> — общий минимум для любого вида</td><td>—</td></tr>
+    <tr><td><code>Gen</code> (order)</td><td><code>unique_ptr&lt;Order&gt;(const OrderParams&amp;, istream&amp;, ostream&amp;)</code></td><td>Генератор сам спрашивает свои параметры и может бросить <code>invalid_argument</code></td></tr>
+    <tr><td><code>Gen</code> (criteria)</td><td><code>unique_ptr&lt;ISearch&gt;(istream&amp;, ostream&amp;)</code></td><td>—</td></tr>
+    <tr><td><code>register_type/register_criteria</code></td><td>Повторная регистрация заменяет старую (<code>insert_or_assign</code>)</td><td>Пустое имя или пустой генератор → <code>invalid_argument</code></td></tr>
+    <tr><td><code>names()</code></td><td>Все зарегистрированные имена, порядок алфавитный (<code>map</code>)</td><td>—</td></tr>
+    <tr><td><code>create(name, ...)</code></td><td>Создаёт объект по имени</td><td>Неизвестное имя → <code>out_of_range</code>; <code>category == nullptr</code> → <code>invalid_argument</code></td></tr>
+  </table>
+
+  <h3>Menu</h3>
+  <table>
+    <tr><th>Член</th><th>Контракт</th></tr>
+    <tr><td><code>Menu(...)</code></td><td>Принимает три таблицы и категории по ссылкам (не владеет), два реестра — <code>const&amp;</code></td></tr>
+    <tr><td><code>run(istream&amp;, ostream&amp;)</code></td><td>Цикл до <code>0</code> или конца ввода; любое <code>std::exception</code> печатается как <code>ошибка: ...</code> и цикл продолжается</td></tr>
+    <tr><td>ввод</td><td>Всё через <code>getline</code>; неверный формат — сообщение и возврат в меню, без падения</td></tr>
+  </table>
+</div>
+
+<!-- ==================== 4. ИСКЛЮЧЕНИЯ ==================== -->
+<div class="panel" id="errors">
+  <h2>Когда что бросается</h2>
+  <table>
+    <tr><th>Где</th><th>Условие</th><th>Тип</th><th>Кто ловит</th></tr>
+    <tr><td><code>Product()</code></td><td><code>price &lt; 0</code> / <code>stock &lt; 0</code> / пустое имя</td><td><code>invalid_argument</code></td><td><code>Menu::run</code> или <code>main</code></td></tr>
+    <tr><td><code>Customer()</code></td><td><code>discount ∉ [0, 1]</code></td><td><code>invalid_argument</code></td><td>то же</td></tr>
+    <tr><td><code>Order()</code>, <code>OnlineOrder()</code>, <code>OfflineOrder()</code></td><td><code>base_price &lt; 0</code>, <code>delivery &lt; 0</code>, <code>commission &lt; 0</code>, <code>pickup_days &lt; 0</code></td><td><code>invalid_argument</code></td><td>то же</td></tr>
+    <tr><td><code>ByPrice()</code></td><td><code>min &gt; max</code> или <code>min &lt; 0</code></td><td><code>invalid_argument</code></td><td>то же</td></tr>
+    <tr><td><code>ByCategory()</code></td><td>Пустое имя</td><td><code>invalid_argument</code></td><td>то же</td></tr>
+    <tr><td><code>register_*()</code></td><td>Пустое имя или пустой <code>std::function</code></td><td><code>invalid_argument</code></td><td><code>main</code> (ошибка конфигурации)</td></tr>
+    <tr><td><code>create()</code></td><td>Имя не зарегистрировано</td><td><code>out_of_range</code></td><td><code>Menu::run</code></td></tr>
+    <tr><td><code>create()</code> (заказ)</td><td><code>params.category == nullptr</code></td><td><code>invalid_argument</code></td><td><code>Menu::run</code></td></tr>
+    <tr><td>ввод в меню</td><td>Не число, конец потока</td><td><code>invalid_argument</code> / <code>runtime_error</code></td><td><code>Menu::run</code></td></tr>
+  </table>
+  <div class="note"><p><strong>Контракт по возврату, а не по исключению:</strong> все отказы «по данным» (дубликат id, отсутствующая запись) возвращают <code>false</code>/<code>nullptr</code>, а не бросают. Исключения — только нарушение инварианта объекта.</p></div>
+</div>
+
+<!-- ==================== 5. CQRS ==================== -->
+<div class="panel" id="cqrs">
+  <h2>Разделение команд и запросов</h2>
+  <table>
+    <tr><th></th><th>Запрос (Query)</th><th>Команда (Command)</th></tr>
+    <tr><td>Класс</td><td><code>QueryService</code></td><td><code>OrderCommands</code></td></tr>
+    <tr><td>Ссылка на таблицу</td><td><code>const OrderTable&amp;</code></td><td><code>OrderTable&amp;</code></td></tr>
+    <tr><td>Меняет состояние</td><td>нет (компилятор не даст)</td><td>да</td></tr>
+    <tr><td>Возвращает</td><td>данные: вектор, число, сумму</td><td>только счётчик затронутых записей</td></tr>
+    <tr><td>Методы</td><td><code>select</code>, <code>count</code>, <code>sum_totals</code>, <code>average_total</code>, <code>top_by_total</code></td><td><code>remove_matching</code></td></tr>
+    <tr><td>Ошибка проектирования</td><td>вернуть <code>OrderTable&amp;</code></td><td>вернуть удалённые объекты</td></tr>
+  </table>
+  <div class="note"><p>Проверка на защите: у <code>QueryService</code> не может быть неконстантного метода по построению — единственный член класса <code>const OrderTable&amp;</code>. Удаление по условию физически некуда положить, кроме как в команды.</p></div>
+</div>
+
+<!-- ==================== 6. ПОТОКИ ==================== -->
+<div class="panel" id="flow">
+  <h2>Добавление заказа (меню не знает конкретный класс)</h2>
+  <svg viewBox="0 0 900 240" role="img">
+    <text class="lbl" x="90" y="18" text-anchor="middle">Menu</text>
+    <text class="lbl" x="300" y="18" text-anchor="middle">TypeFactory</text>
+    <text class="lbl" x="530" y="18" text-anchor="middle">генератор (лямбда в main)</text>
+    <text class="lbl" x="760" y="18" text-anchor="middle">OrderTable</text>
+
+    <line class="edge" x1="90" y1="28" x2="90" y2="225" stroke-dasharray="3 4"/>
+    <line class="edge" x1="300" y1="28" x2="300" y2="225" stroke-dasharray="3 4"/>
+    <line class="edge" x1="530" y1="28" x2="530" y2="225" stroke-dasharray="3 4"/>
+    <line class="edge" x1="760" y1="28" x2="760" y2="225" stroke-dasharray="3 4"/>
+
+    <text class="lbls" x="95" y="58">1. names() → список видов</text>
+    <line class="edge" x1="90" y1="66" x2="296" y2="66"/>
+    <polygon points="296,66 288,62 288,70" fill="var(--muted-foreground)"/>
+    <text class="lbls" x="100" y="86">2. id клиента, категория, базовая цена → OrderParams</text>
+
+    <text class="lbls" x="305" y="112">3. create(name, params, in, out)</text>
+    <line class="edge" x1="300" y1="120" x2="526" y2="120"/>
+    <polygon points="526,120 518,116 518,124" fill="var(--muted-foreground)"/>
+
+    <text class="lbls" x="535" y="146">4. доставка / пункт выдачи</text>
+    <line class="edge" x1="530" y1="154" x2="94" y2="154"/>
+    <polygon points="94,154 102,150 102,158" fill="var(--muted-foreground)"/>
+    <text class="lbls" x="200" y="172">5. make_unique&lt;OnlineOrder|OfflineOrder&gt;</text>
+
+    <text class="lbls" x="95" y="200">6. add(unique_ptr) → bool</text>
+    <line class="edge" x1="90" y1="208" x2="756" y2="208"/>
+    <polygon points="756,208 748,204 748,212" fill="var(--muted-foreground)"/>
+  </svg>
+  <p>Меню видит только имена и <code>OrderParams</code>. Всё, что специфично для вида, спрашивает генератор, зарегистрированный в <code>main</code>.</p>
+
+  <h2>Выбор по критерию и статистика</h2>
+  <svg viewBox="0 0 900 250" role="img">
+    <text class="lbl" x="80" y="18" text-anchor="middle">Menu</text>
+    <text class="lbl" x="280" y="18" text-anchor="middle">CriteriaFactory</text>
+    <text class="lbl" x="480" y="18" text-anchor="middle">ISearch</text>
+    <text class="lbl" x="660" y="18" text-anchor="middle">QueryService</text>
+    <text class="lbl" x="830" y="18" text-anchor="middle">OrderTable</text>
+
+    <line class="edge" x1="80" y1="28" x2="80" y2="235" stroke-dasharray="3 4"/>
+    <line class="edge" x1="280" y1="28" x2="280" y2="235" stroke-dasharray="3 4"/>
+    <line class="edge" x1="480" y1="28" x2="480" y2="235" stroke-dasharray="3 4"/>
+    <line class="edge" x1="660" y1="28" x2="660" y2="235" stroke-dasharray="3 4"/>
+    <line class="edge" x1="830" y1="28" x2="830" y2="235" stroke-dasharray="3 4"/>
+
+    <text class="lbls" x="85" y="56">1. names() / create(name, in, out)</text>
+    <line class="edge" x1="80" y1="64" x2="276" y2="64"/>
+    <polygon points="276,64 268,60 268,68" fill="var(--muted-foreground)"/>
+
+    <text class="lbls" x="285" y="90">2. ByPrice / ByCategory</text>
+    <line class="edge" x1="280" y1="98" x2="476" y2="98"/>
+    <polygon points="476,98 468,94 468,102" fill="var(--muted-foreground)"/>
+
+    <text class="lbls" x="85" y="126">3. QueryService(const table).select(criteria)</text>
+    <line class="edge" x1="80" y1="134" x2="656" y2="134"/>
+    <polygon points="656,134 648,130 648,138" fill="var(--muted-foreground)"/>
+
+    <text class="lbls" x="665" y="160">4. items() — обход по id</text>
+    <line class="edge" x1="660" y1="168" x2="826" y2="168"/>
+    <polygon points="826,168 818,164 818,172" fill="var(--muted-foreground)"/>
+
+    <text class="lbls" x="400" y="194">5. criteria.matches(*order) — решение «подходит / нет»</text>
+    <line class="edge" x1="480" y1="202" x2="664" y2="202"/>
+    <polygon points="664,202 656,198 656,206" fill="var(--muted-foreground)"/>
+
+    <text class="lbls" x="85" y="226">6. vector&lt;const Order*&gt; → печать</text>
+  </svg>
+  <p>Критерий не знает ни таблицы, ни меню: он получает один заказ и отвечает <code>bool</code>. Поэтому его можно применить и к вектору, и к другому хранилищу.</p>
+</div>
+
+<!-- ==================== 7. РАСШИРЕНИЕ ==================== -->
+<div class="panel" id="ext">
+  <h2>Два вида расширяемости — по одной строке</h2>
+
+  <h3>Новый вид заказа</h3>
+  <table>
+    <tr><th>Шаг</th><th>Код</th><th>Что меняется</th></tr>
+    <tr><td>1</td><td>класс <code>ExpressOrder final : public Order</code> с <code>type()</code> и <code>total()</code></td><td>новый файл</td></tr>
+    <tr><td>2</td><td><code>types.register_type("express", [](const OrderParams&amp; p, std::istream&amp; in, std::ostream&amp; out) { ... });</code></td><td>одна строка в <code>main</code></td></tr>
+    <tr><td>—</td><td>меню, <code>QueryService</code>, <code>OrderCommands</code>, таблицы</td><td><strong>не меняются</strong></td></tr>
+  </table>
+
+  <h3>Новый критерий</h3>
+  <table>
+    <tr><th>Шаг</th><th>Код</th><th>Что меняется</th></tr>
+    <tr><td>1</td><td>класс <code>ByCustomer final : public ISearch</code> с <code>matches()</code></td><td>новый файл</td></tr>
+    <tr><td>2</td><td><code>criteria.register_criteria("by_customer", [](std::istream&amp; in, std::ostream&amp; out) { ... });</code></td><td>одна строка в <code>main</code></td></tr>
+    <tr><td>—</td><td>меню, сервисы, таблицы</td><td><strong>не меняются</strong></td></tr>
+  </table>
+
+  <div class="note"><p>Почему работает: меню не содержит имён классов, только имена строк в реестре. Единственное место, где встречаются конкретные типы, — <code>main.cpp</code> (composition root), это и требует ТЗ.</p></div>
+
+  <h3>Проверочный список «выполнено ли»</h3>
+  <table>
+    <tr><th>Требование ТЗ</th><th>Где смотреть</th></tr>
+    <tr><td>Три таблицы в STL-контейнерах</td><td><code>ProductTable</code>, <code>CustomerTable</code> — <code>map&lt;uint64_t, T&gt;</code>; <code>OrderTable</code> — <code>map&lt;uint64_t, unique_ptr&lt;Order&gt;&gt;</code></td></tr>
+    <tr><td>Сущность с несколькими видами</td><td><code>Order</code> → <code>OnlineOrder</code>, <code>OfflineOrder</code> (оба <code>final</code>)</td></tr>
+    <tr><td>Несколько критериев</td><td><code>ByPrice</code>, <code>ByCategory</code> через <code>ISearch</code></td></tr>
+    <tr><td>Создать / найти / изменить / удалить</td><td><code>add</code> / <code>find</code> / <code>update</code> / <code>remove</code> в таблицах</td></tr>
+    <tr><td>Выборка по критерию, подсчёт, сумма/среднее, топ-N</td><td><code>QueryService</code></td></tr>
+    <tr><td>Удаление по условию</td><td><code>OrderCommands::remove_matching</code></td></tr>
+    <tr><td>Меню показывает операции и оба вида расширяемости</td><td>12 пунктов <code>Menu</code>; виды и критерии — из реестров</td></tr>
+    <tr><td>Конкретные объекты в одном месте</td><td><code>main.cpp</code></td></tr>
+    <tr><td>Сборка без предупреждений</td><td><code>-Wall -Wextra -Wpedantic</code>, 0 предупреждений</td></tr>
+  </table>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.tabs button');
+  const panels = document.querySelectorAll('.panel');
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    buttons.forEach(b => b.classList.toggle('on', b === btn));
+    panels.forEach(p => p.classList.toggle('on', p.id === btn.dataset.tab));
+  }));
+  document.querySelectorAll('table').forEach(t => t.setAttribute('cellspacing', '0'));
+</script>
+</body>
+</html>
