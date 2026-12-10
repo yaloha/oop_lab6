@@ -18,7 +18,7 @@ bool ByPrice::matches(const Order& order) const {
     return (min_t_ <= total) && (total <= max_t_);
 }
 
-ByCategory::ByCategory(std::string category) : category_(category) {
+ByCategory::ByCategory(const std::string& category) : category_(category) {
     if (category_.empty()) {
         throw std::invalid_argument("ByCategory: category name must not be empty");
     }

@@ -33,7 +33,7 @@ double QueryService::sum_totals() const {
 
 
 double QueryService::average_total() const {
-    if (table_.items().empty()) {
+    if (table_.items().size() == 0) {
         return 0.0;
     }
     return sum_totals() / table_.items().size();

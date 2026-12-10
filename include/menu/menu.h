@@ -13,14 +13,14 @@
 #include "search.h"
 
 class Menu {
-public:
-    Menu(ProductTable& products, CustomerTable& customers, OrderTable& orders,
-         std::vector<const ICategory*> categories,
-         const TypeFactory& kinds, const CriteriaFactory& criteria);
-
-    void run(std::istream& in, std::ostream& out);
-
 private:
+    ProductTable& products_;
+    CustomerTable& customers_;
+    OrderTable& orders_;
+    std::vector<const ICategory*> categories_;
+    const TypeFactory& types_;
+    const CriteriaFactory& criteria_;
+
     void print_menu(std::ostream& out) const;
 
     void list_products(std::ostream& out) const;
@@ -45,14 +45,15 @@ private:
     bool read_double(std::istream& in, std::ostream& out, const std::string& prompt, double& value) const;
 
     const ICategory* ask_category(std::istream& in, std::ostream& out) const;
-    std::string ask_kind(std::istream& in, std::ostream& out) const;
+    std::string ask_type(std::istream& in, std::ostream& out) const;
     std::unique_ptr<ISearch> ask_criteria(std::istream& in, std::ostream& out) const;
     uint64_t next_order_id() const;
 
-    ProductTable& products_;
-    CustomerTable& customers_;
-    OrderTable& orders_;
-    std::vector<const ICategory*> categories_;
-    const TypeFactory& types_;
-    const CriteriaFactory& criteria_;
+public:
+    Menu(ProductTable& products, CustomerTable& customers, OrderTable& orders,
+         std::vector<const ICategory*> categories,
+         const TypeFactory& types, const CriteriaFactory& criteria);
+
+    void run(std::istream& in, std::ostream& out);
+
 };

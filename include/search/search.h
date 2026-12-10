@@ -21,7 +21,6 @@ public:
 class ByCategory final : public ISearch {
     std::string category_;
 public:
-    explicit ByCategory(std::string category);
-
+    explicit ByCategory(const std::string& category);
     bool matches(const Order& order) const override;
 };

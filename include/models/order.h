@@ -6,7 +6,9 @@
 
 class Order {
 protected:
-    uint64_t id_;
+    static inline uint64_t next_id_ = 0;
+
+    uint64_t id_ = 0;
     uint64_t customer_id_;
     const ICategory& category_;
     double base_price_;
@@ -14,6 +16,8 @@ protected:
 public:
     Order(uint64_t id, uint64_t customer_id, const ICategory& category, double base_price);
     virtual ~Order() = default;
+
+    static uint64_t current_next_id() { return next_id_; }
 
     uint64_t id() const { return id_; }
     uint64_t customer_id() const { return customer_id_; }

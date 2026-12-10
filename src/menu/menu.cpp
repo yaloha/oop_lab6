@@ -14,7 +14,7 @@ Menu::Menu(ProductTable& products, CustomerTable& customers, OrderTable& orders,
     : products_(products),
       customers_(customers),
       orders_(orders),
-      categories_(std::move(categories)),
+      categories_(categories),
       types_(kinds),
       criteria_(criteria) {}
 
@@ -84,7 +84,7 @@ void Menu::run(std::istream& in, std::ostream& out) {
 }
 
 bool Menu::wait_enter(std::istream& in, std::ostream& out) const {
-    out << "\npress Enter to return to the menu.";
+    out << "\npress Enter to continue";
     std::string line;
     if (!std::getline(in, line)) {
         out << '\n';
@@ -152,7 +152,7 @@ void Menu::add_customer(std::istream& in, std::ostream& out) {
 }
 
 void Menu::add_order(std::istream& in, std::ostream& out) {
-    const std::string type = ask_kind(in, out);
+    const std::string type = ask_type(in, out);
     if (type.empty()) return;
 
     uint64_t customer_id = 0;
@@ -195,41 +195,6 @@ void Menu::find_order(std::istream& in, std::ostream& out) {
     out << *order << '\n';
 }
 
-void Menu::select_by_criteria(std::istream& in, std::ostream& out) {
-    const std::unique_ptr<ISearch> criteria = ask_criteria(in, out);
-    if (!criteria) return;
-
-    const QueryService query(orders_);
-    const std::vector<const Order*> found = query.select(*criteria);
-    if (found.empty()) {
-        out << "nothing found\n";
-        return;
-    }
-    for (const Order* order : found) {
-        out << *order << '\n';
-    }
-    out << "found: " << found.size() << '\n';
-}
-
-void Menu::statistics(std::istream& in, std::ostream& out) {
-    const std::unique_ptr<ISearch> criteria = ask_criteria(in, out);
-    if (!criteria) return;
-
-    const QueryService query(orders_);
-    const std::vector<const Order*> found = query.select(*criteria);
-    const double sum = std::accumulate(found.begin(), found.end(), 0.0,
-                                       [](const double acc, const Order* order) {
-                                           return acc + order->total();
-                                       });
-    const double average = found.empty() ? 0.0 : sum / static_cast<double>(found.size());
-
-    out << "count: " << query.count(*criteria) << '\n'
-        << "sum: " << sum << '\n'
-        << "average: " << average << '\n'
-        << "sum over all orders: " << query.sum_totals() << '\n'
-        << "average over all orders: " << query.average_total() << '\n';
-}
-
 void Menu::top_orders(std::istream& in, std::ostream& out) {
     uint64_t n = 0;
     if (!read_uint(in, out, "how many to show: ", n)) return;
@@ -243,15 +208,6 @@ void Menu::top_orders(std::istream& in, std::ostream& out) {
     for (const Order* order : top) {
         out << *order << '\n';
     }
-}
-
-void Menu::remove_by_criteria(std::istream& in, std::ostream& out) {
-    const std::unique_ptr<ISearch> criteria = ask_criteria(in, out);
-    if (!criteria) return;
-
-    OrderCommands commands(orders_);
-    const std::size_t removed = commands.remove_matching(*criteria);
-    out << "removed: " << removed << ", left: " << orders_.size() << '\n';
 }
 
 void Menu::remove_order(std::istream& in, std::ostream& out) {
@@ -335,7 +291,7 @@ const ICategory* Menu::ask_category(std::istream& in, std::ostream& out) const {
     return categories_[index - 1];
 }
 
-std::string Menu::ask_kind(std::istream& in, std::ostream& out) const {
+std::string Menu::ask_type(std::istream& in, std::ostream& out) const {
     const std::vector<std::string> names = types_.names();
     if (names.empty()) {
         out << "no order types registered\n";
@@ -379,4 +335,49 @@ uint64_t Menu::next_order_id() const {
         return 1;
     }
     return orders_.items().rbegin()->first + 1;
+}
+
+
+void Menu::select_by_criteria(std::istream& in, std::ostream& out) {
+    const std::unique_ptr<ISearch> criteria = ask_criteria(in, out);
+    if (!criteria) return;
+
+    const QueryService query(orders_);
+    const std::vector<const Order*> found = query.select(*criteria);
+    if (found.empty()) {
+        out << "nothing found\n";
+        return;
+    }
+    for (const Order* order : found) {
+        out << *order << '\n';
+    }
+    out << "found: " << found.size() << '\n';
+}
+
+void Menu::statistics(std::istream& in, std::ostream& out) {
+    const std::unique_ptr<ISearch> criteria = ask_criteria(in, out);
+    if (!criteria) return;
+
+    const QueryService query(orders_);
+    const std::vector<const Order*> found = query.select(*criteria);
+    const double sum = std::accumulate(found.begin(), found.end(), 0.0,
+                                       [](const double acc, const Order* order) {
+                                           return acc + order->total();
+                                       });
+    const double average = found.empty() ? 0.0 : sum / found.size();
+
+    out << "count: " << query.count(*criteria) << '\n'
+        << "sum: " << sum << '\n'
+        << "average: " << average << '\n'
+        << "sum over all orders: " << query.sum_totals() << '\n'
+        << "average over all orders: " << query.average_total() << '\n';
+}
+
+void Menu::remove_by_criteria(std::istream& in, std::ostream& out) {
+    const std::unique_ptr<ISearch> criteria = ask_criteria(in, out);
+    if (!criteria) return;
+
+    OrderCommands commands(orders_);
+    const std::size_t removed = commands.remove_matching(*criteria);
+    out << "removed: " << removed << ", left: " << orders_.size() << '\n';
 }
